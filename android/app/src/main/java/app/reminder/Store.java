@@ -24,7 +24,7 @@ final class Store {
             long now = System.currentTimeMillis();
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
-                if (!o.optBoolean("done", false) && o.optLong("due", 0) <= now) r.add(o);
+                if (!o.optBoolean("done", false) && o.optLong("due", 0) <= now + 5000) r.add(o);
             }
         } catch (Exception e) { }
         Collections.sort(r, (x, y) -> Long.compare(x.optLong("due"), y.optLong("due")));
