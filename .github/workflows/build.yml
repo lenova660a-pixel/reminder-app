@@ -33,8 +33,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk napominalka.apk
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest napominalka.apk --title "Напоминалка APK" --notes "Скачай napominalka.apk и установи на телефон" --target "${{ github.sha }}"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest napominalka.apk --clobber
+          else
+            gh release create latest napominalka.apk --title "Напоминалка APK" --notes "Скачай napominalka.apk и установи на телефон" --target "${{ github.sha }}"
+          fi
       - name: Save log
         if: always()
         run: |
