@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
         @Override
         public void run() {
             if (!Store.due(MainActivity.this).isEmpty()) {
+                AlarmService.ensure(MainActivity.this);
                 try { startActivity(new Intent(MainActivity.this, AlarmActivity.class)); } catch (Exception e) { }
             }
             hh.postDelayed(this, 2000);
@@ -118,6 +119,29 @@ public class MainActivity extends Activity {
         if (wv != null) wv.evaluateJavascript("try{window.onAppResume&&onAppResume()}catch(e){}", null);
         hh.removeCallbacks(chk);
         hh.post(chk);
+        askFullScreen();
+    }
+
+    private boolean askedFs = false;
+
+    private void askFullScreen() {
+        if (askedFs || Build.VERSION.SDK_INT < 34 || !Settings.canDrawOverlays(this)) return;
+        android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm.canUseFullScreenIntent()) return;
+        askedFs = true;
+        final boolean uk = Locale.getDefault().getLanguage().equals("uk");
+        new AlertDialog.Builder(this)
+                .setMessage(uk
+                        ? "Щоб нагадування показувалося на заблокованому екрані, дозволь «Повноекранні сповіщення» для Напоминалка."
+                        : "Чтобы напоминание показывалось на заблокированном экране, разреши «Полноэкранные уведомления» для Напоминалки.")
+                .setPositiveButton(uk ? "Відкрити налаштування" : "Открыть настройки", (dlg, w) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) { }
+                })
+                .setNegativeButton(uk ? "Пізніше" : "Позже", null)
+                .show();
     }
 
     @Override
