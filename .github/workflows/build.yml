@@ -1,0 +1,48 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'index.html'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+          cd android
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+      - name: Publish release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk napominalka.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest napominalka.apk --title "Напоминалка APK" --notes "Скачай napominalka.apk и установи на телефон" --target "${{ github.sha }}"
+      - name: Save log
+        if: always()
+        run: |
+          git config user.name "build-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan logs
+          git rm -rf . -q || true
+          cp /tmp/build.log build.log
+          git add build.log
+          git commit -m "build log" -q
+          git push -f origin logs
