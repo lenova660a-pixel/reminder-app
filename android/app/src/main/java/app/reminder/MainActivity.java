@@ -22,6 +22,16 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private WebView wv;
+    private final android.os.Handler hh = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable chk = new Runnable() {
+        @Override
+        public void run() {
+            if (!Store.due(MainActivity.this).isEmpty()) {
+                try { startActivity(new Intent(MainActivity.this, AlarmActivity.class)); } catch (Exception e) { }
+            }
+            hh.postDelayed(this, 2000);
+        }
+    };
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     @Override
@@ -106,6 +116,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (wv != null) wv.evaluateJavascript("try{window.onAppResume&&onAppResume()}catch(e){}", null);
+        hh.removeCallbacks(chk);
+        hh.post(chk);
+    }
+
+    @Override
+    protected void onPause() {
+        hh.removeCallbacks(chk);
+        super.onPause();
     }
 
     @Override
