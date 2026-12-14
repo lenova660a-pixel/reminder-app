@@ -7,17 +7,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
-import android.media.RingtoneManager;
-import android.media.ToneGenerator;
-import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -30,10 +20,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class AlarmActivity extends Activity {
-    private final Handler h = new Handler(Looper.getMainLooper());
-    private MediaPlayer mp;
-    private boolean active = false;
-    private int round = 0, n = 0;
     private TextView kick, txt, when;
     private Button ok;
     private String curId = null;
@@ -89,7 +75,6 @@ public class AlarmActivity extends Activity {
         ok.setOnClickListener(v -> {
             if (curId != null) Store.markDone(this, curId);
             curId = null;
-            stopSeq();
             refresh();
         });
         refresh();
@@ -112,79 +97,12 @@ public class AlarmActivity extends Activity {
             txt.setText(o.optString("text"));
             SimpleDateFormat f = new SimpleDateFormat("d MMM, HH:mm", new Locale(uk ? "uk" : "ru"));
             when.setText(f.format(new Date(o.optLong("due"))));
-            startSeq();
         }
-    }
-
-    private void startSeq() {
-        stopSeq();
-        active = true;
-        round = 1;
-        n = 0;
-        h.post(this::beepTick);
-    }
-
-    private void stopSeq() {
-        active = false;
-        h.removeCallbacksAndMessages(null);
-        stopPlayer();
-    }
-
-    private void beepTick() {
-        if (!active) return;
-        n++;
-        play();
-        vibrate();
-        h.postDelayed(() -> {
-            stopPlayer();
-            if (!active) return;
-            if (n < 3) {
-                h.postDelayed(this::beepTick, 700);
-            } else if (round < 2) {
-                round++;
-                n = 0;
-                h.postDelayed(this::beepTick, 60000);
-            }
-        }, 2500);
-    }
-
-    private void play() {
-        Uri u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        try {
-            stopPlayer();
-            mp = new MediaPlayer();
-            mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-            mp.setDataSource(this, u);
-            mp.prepare();
-            mp.start();
-        } catch (Exception e) {
-            stopPlayer();
-            try {
-                new ToneGenerator(AudioManager.STREAM_ALARM, 100)
-                        .startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1500);
-            } catch (Exception e2) { }
-        }
-    }
-
-    private void stopPlayer() {
-        try {
-            if (mp != null) { mp.stop(); mp.release(); }
-        } catch (Exception e) { }
-        mp = null;
-    }
-
-    private void vibrate() {
-        try {
-            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            v.vibrate(VibrationEffect.createWaveform(new long[]{0, 400, 200, 400}, -1));
-        } catch (Exception e) { }
+        AlarmService.ensure(this);
     }
 
     private void finishAlarm() {
-        stopSeq();
+        stopService(new Intent(this, AlarmService.class));
         try {
             ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1001);
         } catch (Exception e) { }
@@ -193,10 +111,4 @@ public class AlarmActivity extends Activity {
 
     @Override
     public void onBackPressed() { }
-
-    @Override
-    protected void onDestroy() {
-        stopSeq();
-        super.onDestroy();
-    }
 }
