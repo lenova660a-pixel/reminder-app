@@ -56,8 +56,8 @@ public class AlarmService extends Service {
         ch.enableVibration(false);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
-        Intent ai = new Intent(this, AlarmActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent ai = new Intent(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(this, 1, ai,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Intent di = new Intent(this, AlarmReceiver.class).setAction(AlarmReceiver.DONE);
@@ -68,7 +68,6 @@ public class AlarmService extends Service {
                 .setContentTitle(title)
                 .setContentText(text)
                 .setCategory(Notification.CATEGORY_ALARM)
-                .setFullScreenIntent(pi, true)
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -84,7 +83,6 @@ public class AlarmService extends Service {
         if (!id.equals(curId)) {
             curId = id;
             startSeq();
-            try { startActivity(ai); } catch (Exception e) { }
         }
         return START_NOT_STICKY;
     }
