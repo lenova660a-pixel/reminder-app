@@ -83,7 +83,7 @@ summary{cursor:pointer;color:var(--sub);font-size:15px;font-weight:600;padding:8
 <details id="dd" hidden><summary id="dsum">Выполнено</summary><div id="dn"></div></details>
 <input type="file" id="snf" accept="audio/*" hidden>
 </main>
-<div id="sh" hidden><div class="sheet"><div class="shh"><h2 id="shh2">Звук</h2><button class="x" id="shx" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="sndn">Стандартный сигнал</p><div id="appdiag" style="display:none"><p id="dg" style="white-space:pre-line;margin:0 0 12px;font-size:14px;color:var(--sub)"></p><div class="g2"><button class="b2" id="tst"></button><button class="b2" id="bat"></button></div></div><div class="g2" id="sg"><button class="b2" id="snd">Выбрать файл</button><button class="b2" id="sndx">Сбросить</button></div></div></div>
+<div id="sh" hidden><div class="sheet"><div class="shh"><h2 id="shh2">Звук</h2><button class="x" id="shx" aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="sndn">Стандартный сигнал</p><div class="g2" id="sg"><button class="b2" id="snd">Выбрать файл</button><button class="b2" id="sndx">Сбросить</button></div><div id="appdiag" style="display:none"><p id="dg" style="white-space:pre-line;margin:0 0 12px;font-size:14px;color:var(--sub)"></p><div class="g2"><button class="b2" id="tst"></button><button class="b2" id="bat"></button></div></div></div></div>
 <div class="dock"><div class="in"><p class="lbl" id="lbl"></p><p id="st" aria-live="polite"></p>
 <div class="bar"><div class="pill" id="pill"><input type="text" id="in" placeholder="Завтра в 9 позвонить маме" autocomplete="off"><button class="send" id="add" aria-label="Добавить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><button class="mic" id="mic" aria-label="Продиктовать напоминание"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div></div>
 <div id="al" hidden><div class="ring"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg></div><p class="k" id="alk">Напоминание</p><p class="t" id="alt"></p><p class="w" id="alw"></p><button id="ok">Выполнил</button></div>
@@ -218,9 +218,10 @@ async function setSound(f,store,preview){
   if(store){var r=await idb('put',f);st(r?tr('picked'):tr('notSaved'),!r)}
   return true}
 function resetSound(){
+  if(window.Android){try{Android.resetSound()}catch(e){}sndLabel();st(tr('defBack'));return}
   if(!buf){st(tr('alreadyDef'));return}
   stopSound();buf=null;idb('del');sndName='';sndLabel();unlock();tone();st(tr('defBack'))}
-$('snd').onclick=function(){unlock();$('snf').click()};
+$('snd').onclick=function(){if(window.Android){try{Android.pickSound()}catch(e){}return}unlock();$('snf').click()};
 $('sndx').onclick=resetSound;
 $('snf').onchange=function(){var f=this.files[0];this.value='';if(!f)return;unlock();setSound(f,true,true)};
 idb('get').then(function(f){if(f&&f!=='none'&&typeof f==='object')setSound(f,false,false)});
@@ -243,6 +244,8 @@ $('tst').onclick=function(){$('sh').hidden=true;addText('через 10 секу�
 $('bat').onclick=function(){try{Android.openBattery()}catch(e){}};
 $('shx').onclick=function(){$('sh').hidden=true};
 $('sh').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+window.onNativeSound=function(){sndLabel();st(tr('picked'))};
+window.onNativeSoundErr=function(){st(tr('unread'),1)};
 window.onNativeSpeech=function(x){if(x){$('in').value=x;sync();addText(x)}};
 window.onAppResume=function(){if(window.Android){load();render()}};
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
@@ -261,7 +264,7 @@ document.addEventListener('pointerdown',unlock);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){wl();tick();if(window.Android){load();render()}}});
 function clock(){var d=new Date(),t=d.toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'long'})+', '+d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});if($('clk').textContent!==t)$('clk').textContent=t}
 var sndName='';
-function sndLabel(){$('sndn').textContent=buf?tr('own')+sndName:tr('sndDef')}
+function sndLabel(){if(window.Android){var nm='';try{nm=Android.getSoundName()}catch(e){}$('sndn').textContent=nm?tr('own')+nm:tr('sndDef');return}$('sndn').textContent=buf?tr('own')+sndName:tr('sndDef')}
 function applyLang(){
   document.documentElement.lang=LANG;
   var tt=tr('title');document.title=cur?tr('alarmTitle'):tt;ttl=tt;
@@ -270,7 +273,7 @@ function applyLang(){
   $('shh2').textContent=tr('shTitle');$('snd').textContent=tr('pick');$('sndx').textContent=tr('reset');$('ok').textContent=tr('okBtn');$('alk').textContent=tr('kick');
   $('lg').textContent=LANG==='uk'?'UK':'RU';
   try{window.Android&&Android.setLang&&Android.setLang(LANG)}catch(e){}
-  if(window.Android){$('sndn').style.display='none';$('sg').style.display='none';$('appdiag').style.display='block';$('shh2').textContent=LANG==='uk'?'Перевірка':'Проверка';$('tst').textContent=LANG==='uk'?'Тест за 10 с':'Тест через 10 с';$('bat').textContent=LANG==='uk'?'Батарея':'Батарея'}
+  if(window.Android){$('appdiag').style.display='block';$('shh2').textContent=LANG==='uk'?'Налаштування':'Настройки';$('tst').textContent=LANG==='uk'?'Тест за 10 с':'Тест через 10 с';$('bat').textContent=LANG==='uk'?'Батарея':'Батарея'}
   sndLabel();render();clock()}
 $('lg').onclick=function(){LANG=LANG==='uk'?'ru':'uk';try{localStorage.setItem('lang',LANG)}catch(e){}applyLang()};
 setInterval(clock,1000);
