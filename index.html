@@ -74,6 +74,7 @@ summary{cursor:pointer;color:var(--sub);font-size:15px;font-weight:600;padding:8
 #sndn{margin:0 0 14px;color:var(--sub);font-size:15px;overflow-wrap:anywhere}
 .hr{display:flex;align-items:center;gap:10px}
 .lg{height:40px;min-width:48px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.x.ok{background:var(--acc);color:var(--onacc)}
 </style>
 </head>
 <body>
@@ -88,6 +89,7 @@ summary{cursor:pointer;color:var(--sub);font-size:15px;font-weight:600;padding:8
 <div class="bar"><div class="pill" id="pill"><input type="text" id="in" placeholder="Завтра в 9 позвонить маме" autocomplete="off"><button class="send" id="add" aria-label="Добавить"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><button class="mic" id="mic" aria-label="Продиктовать напоминание"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div></div></div>
 <div id="al" hidden><div class="ring"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg></div><p class="k" id="alk">Напоминание</p><p class="t" id="alt"></p><p class="w" id="alw"></p><button id="ok">Выполнил</button></div>
 <script>
+var CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
 var TRASH='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',KEY='reminders_v1',tasks=[],ac=null,lock=null,beepT=null,cur=null,askId=null;
 var LANG='ru';
 try{LANG=localStorage.getItem('lang')}catch(e){}
@@ -169,7 +171,7 @@ function row(t,late){
   var tmm=document.createElement('span');tmm.className='tm';tmm.textContent=(late?tr('late'):'')+fmt(t.due);tx.appendChild(tmm);
   var x=document.createElement('button');x.className='x'+(askId===t.id?' ask':'');if(askId===t.id)x.textContent=tr('askDel');else x.innerHTML=TRASH;x.setAttribute('aria-label',tr('delA'));
   x.onclick=function(){if(askId===t.id){tasks=tasks.filter(function(q){return q.id!==t.id});askId=null;save()}else askId=t.id;render()};
-  it.appendChild(tx);it.appendChild(x);return it}
+  it.appendChild(tx);if(late&&!t.done){var b=document.createElement('button');b.className='x ok';b.setAttribute('aria-label',tr('okBtn'));b.innerHTML=CHECK;b.onclick=function(){t.done=true;save();render()};it.appendChild(b)}it.appendChild(x);return it}
 function render(){
   var a=$('act'),d=$('dn');a.textContent='';d.textContent='';var now=Date.now();
   var act=tasks.filter(function(t){return!t.done}).sort(function(p,q){return p.due-q.due});
