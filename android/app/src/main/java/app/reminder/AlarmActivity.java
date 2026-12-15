@@ -98,6 +98,9 @@ public class AlarmActivity extends Activity {
             SimpleDateFormat f = new SimpleDateFormat("d MMM, HH:mm", new Locale(uk ? "uk" : "ru"));
             when.setText(f.format(new Date(o.optLong("due"))));
         }
+        try {
+            ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1002);
+        } catch (Exception e) { }
         AlarmService.ensure(this);
     }
 
@@ -105,6 +108,7 @@ public class AlarmActivity extends Activity {
         stopService(new Intent(this, AlarmService.class));
         try {
             ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1001);
+            ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1002);
         } catch (Exception e) { }
         finish();
     }
