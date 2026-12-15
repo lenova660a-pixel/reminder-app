@@ -119,8 +119,15 @@ public class AlarmService extends Service {
     private void beepTick() {
         if (!active) return;
         n++;
-        play();
+        boolean custom = play();
         vibrate();
+        int dur = 2500;
+        if (custom && mp != null) {
+            try {
+                int md = mp.getDuration();
+                dur = Math.max(2500, Math.min(md > 0 ? md : 2500, 20000)) + 200;
+            } catch (Exception e) { }
+        }
         h.postDelayed(() -> {
             stopPlayer();
             if (!active) return;
@@ -133,10 +140,11 @@ public class AlarmService extends Service {
             } else {
                 releaseLock();
             }
-        }, 2500);
+        }, dur);
     }
 
-    private void play() {
+    private boolean play() {
+        boolean custom = Store.hasSound(this);
         Uri u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         try {
@@ -145,9 +153,11 @@ public class AlarmService extends Service {
             mp.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-            mp.setDataSource(this, u);
+            if (custom) mp.setDataSource(Store.soundFile(this).getPath());
+            else mp.setDataSource(this, u);
             mp.prepare();
             mp.start();
+            return custom;
         } catch (Exception e) {
             stopPlayer();
             try {
@@ -155,6 +165,7 @@ public class AlarmService extends Service {
                         .startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1500);
             } catch (Exception e2) { }
         }
+        return false;
     }
 
     private void stopPlayer() {
