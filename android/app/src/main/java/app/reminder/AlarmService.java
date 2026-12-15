@@ -31,10 +31,14 @@ public class AlarmService extends Service {
     private int round = 0, n = 0;
     private String curId = null;
 
-    static void ensure(Context c) {
+    static boolean ensure(Context c) {
         try {
             c.startForegroundService(new Intent(c, AlarmService.class));
-        } catch (Exception e) { }
+            return true;
+        } catch (Exception e) {
+            Store.sp(c).edit().putString("lastErr", "fgs: " + e.getClass().getSimpleName()).apply();
+            return false;
+        }
     }
 
     @Override
