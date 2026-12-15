@@ -26,17 +26,18 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp index.html android/app/src/main/assets/index.html
           cd android
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
       - name: Publish release
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk napominalka.apk
+          cp android/app/build/outputs/apk/release/app-release.apk napominalka.apk
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest napominalka.apk --clobber
+            gh release edit latest --title "Напоминалка 1.0" --notes "Напоминалка 1.0. Скачай napominalka.apk и установи на телефон. Нагадувалка 1.0. Завантаж napominalka.apk і встанови на телефон."
           else
-            gh release create latest napominalka.apk --title "Напоминалка APK" --notes "Скачай napominalka.apk и установи на телефон" --target "${{ github.sha }}"
+            gh release create latest napominalka.apk --title "Напоминалка 1.0" --notes "Напоминалка 1.0. Скачай napominalka.apk и установи на телефон. Нагадувалка 1.0. Завантаж napominalka.apk і встанови на телефон." --target "${{ github.sha }}"
           fi
       - name: Save log
         if: always()
