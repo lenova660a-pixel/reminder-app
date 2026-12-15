@@ -37,7 +37,9 @@ final class Scheduler {
                 try {
                     am.setAlarmClock(new AlarmManager.AlarmClockInfo(due, show), pi(c, code));
                     codes.add(String.valueOf(code));
-                } catch (Exception e) { }
+                } catch (Exception e) {
+                    sp.edit().putString("lastErr", "alarm: " + e.getClass().getSimpleName()).apply();
+                }
             }
         } catch (Exception e) { }
         sp.edit().putStringSet("codes", codes).apply();
