@@ -28,9 +28,7 @@ public class MainActivity extends Activity {
         public void run() {
             if (!Store.due(MainActivity.this).isEmpty()) {
                 AlarmService.ensure(MainActivity.this);
-                try { startActivity(new Intent(MainActivity.this, AlarmActivity.class)); } catch (Exception e) { }
             }
-            hh.postDelayed(this, 2000);
         }
     };
 
@@ -60,6 +58,14 @@ public class MainActivity extends Activity {
         public void sync(String json) {
             Store.put(MainActivity.this, json);
             Scheduler.reschedule(MainActivity.this);
+            if (Store.due(MainActivity.this).isEmpty()) {
+                stopService(new Intent(MainActivity.this, AlarmService.class));
+                try {
+                    ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(1002);
+                } catch (Exception e) { }
+            } else {
+                AlarmService.ensure(MainActivity.this);
+            }
         }
 
         @JavascriptInterface
@@ -203,21 +209,6 @@ public class MainActivity extends Activity {
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
         }
-        if (!Settings.canDrawOverlays(this)) {
-            final boolean uk = Locale.getDefault().getLanguage().equals("uk");
-            new AlertDialog.Builder(this)
-                    .setMessage(uk
-                            ? "Щоб вікно нагадування з'являлося поверх інших програм, увімкни «Поверх інших вікон» для Напоминалка."
-                            : "Чтобы окно напоминания появлялось поверх других приложений, включи «Поверх других окон» для Напоминалки.")
-                    .setPositiveButton(uk ? "Відкрити налаштування" : "Открыть настройки", (dlg, w) -> {
-                        try {
-                            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                    Uri.parse("package:" + getPackageName())));
-                        } catch (Exception e) { }
-                    })
-                    .setNegativeButton(uk ? "Пізніше" : "Позже", null)
-                    .show();
-        }
     }
 
     @Override
@@ -226,7 +217,6 @@ public class MainActivity extends Activity {
         if (wv != null) wv.evaluateJavascript("try{window.onAppResume&&onAppResume()}catch(e){}", null);
         hh.removeCallbacks(chk);
         hh.post(chk);
-        askFullScreen();
     }
 
     private boolean askedFs = false;
