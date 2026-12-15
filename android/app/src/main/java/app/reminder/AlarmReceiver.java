@@ -51,8 +51,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         ch.enableVibration(true);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
-        Intent ai = new Intent(c, AlarmActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent ai = new Intent(c, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 3, ai,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, "alarm_snd")
@@ -60,13 +60,11 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setContentTitle(title)
                 .setContentText(d.get(0).optString("text"))
                 .setCategory(Notification.CATEGORY_ALARM)
-                .setFullScreenIntent(pi, true)
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .build();
         n.flags |= Notification.FLAG_INSISTENT;
         try { nm.notify(1002, n); } catch (Exception e) { }
-        try { c.startActivity(ai); } catch (Exception e) { }
     }
 }
