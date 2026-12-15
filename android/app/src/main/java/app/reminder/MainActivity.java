@@ -95,6 +95,29 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void pickSound() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.setType("audio/*");
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    startActivityForResult(i, 3);
+                } catch (Exception e) {
+                    wv.evaluateJavascript("try{window.onNativeSoundErr&&onNativeSoundErr()}catch(e){}", null);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void resetSound() {
+            Store.soundFile(MainActivity.this).delete();
+            Store.sp(MainActivity.this).edit().remove("soundName").apply();
+        }
+
+        @JavascriptInterface
+        public String getSoundName() { return Store.soundName(MainActivity.this); }
+
+        @JavascriptInterface
         public void openBattery() {
             runOnUiThread(() -> {
                 try {
@@ -124,11 +147,54 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent d) {
         super.onActivityResult(req, res, d);
+        if (req == 3 && res == RESULT_OK && d != null && d.getData() != null) {
+            saveSound(d.getData());
+            return;
+        }
         if (req == 1 && res == RESULT_OK && d != null) {
             ArrayList<String> r = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (r != null && !r.isEmpty()) {
                 wv.evaluateJavascript("window.onNativeSpeech(" + JSONObject.quote(r.get(0)) + ")", null);
             }
+        }
+    }
+
+    private android.media.MediaPlayer pv;
+
+    private void preview() {
+        try {
+            if (pv != null) { try { pv.release(); } catch (Exception e) { } }
+            pv = new android.media.MediaPlayer();
+            pv.setDataSource(Store.soundFile(this).getPath());
+            pv.prepare();
+            pv.start();
+            hh.postDelayed(() -> {
+                try { pv.stop(); pv.release(); } catch (Exception e) { }
+                pv = null;
+            }, 4000);
+        } catch (Exception e) { }
+    }
+
+    private void saveSound(Uri u) {
+        String name = "";
+        try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
+            if (cu != null && cu.moveToFirst()) {
+                int ix = cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (ix >= 0) name = cu.getString(ix);
+            }
+        } catch (Exception e) { }
+        try (java.io.InputStream in = getContentResolver().openInputStream(u);
+             java.io.OutputStream out = new java.io.FileOutputStream(Store.soundFile(this))) {
+            byte[] bf = new byte[8192];
+            int r;
+            while ((r = in.read(bf)) > 0) out.write(bf, 0, r);
+            Store.sp(this).edit().putString("soundName", name == null || name.isEmpty() ? "audio" : name).apply();
+            preview();
+            wv.evaluateJavascript("try{window.onNativeSound&&onNativeSound()}catch(e){}", null);
+        } catch (Exception e) {
+            Store.soundFile(this).delete();
+            Store.sp(this).edit().remove("soundName").putString("lastErr", "sound: " + e.getClass().getSimpleName()).apply();
+            wv.evaluateJavascript("try{window.onNativeSoundErr&&onNativeSoundErr()}catch(e){}", null);
         }
     }
 
