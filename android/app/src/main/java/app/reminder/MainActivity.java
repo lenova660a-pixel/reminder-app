@@ -66,6 +66,47 @@ public class MainActivity extends Activity {
         public void setLang(String l) { Store.setLang(MainActivity.this, l); }
 
         @JavascriptInterface
+        public String diag() {
+            android.content.Context c = MainActivity.this;
+            boolean uk = Store.lang(c).equals("uk");
+            android.content.SharedPreferences sp = Store.sp(c);
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            boolean notif = nm.areNotificationsEnabled();
+            boolean overlay = Settings.canDrawOverlays(c);
+            boolean fs = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent();
+            boolean exact = Build.VERSION.SDK_INT < 31
+                    || ((android.app.AlarmManager) getSystemService(ALARM_SERVICE)).canScheduleExactAlarms();
+            boolean bat = ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
+            long lf = sp.getLong("lastFire", 0);
+            String err = sp.getString("lastErr", "");
+            String yes = uk ? "так" : "да", no = uk ? "ні" : "нет";
+            StringBuilder b = new StringBuilder();
+            b.append(uk ? "Будильників: " : "Будильников: ").append(sp.getStringSet("codes", new java.util.HashSet<String>()).size());
+            b.append(uk ? "\nСповіщення: " : "\nУведомления: ").append(notif ? yes : no);
+            b.append(uk ? "\nПоверх вікон: " : "\nПоверх окон: ").append(overlay ? yes : no);
+            b.append(uk ? "\nПовний екран: " : "\nПолный экран: ").append(fs ? yes : no);
+            b.append(uk ? "\nТочні будильники: " : "\nТочные будильники: ").append(exact ? yes : no);
+            b.append(uk ? "\nБатарея без обмежень: " : "\nБатарея без ограничений: ").append(bat ? yes : no);
+            b.append(uk ? "\nОстанній сигнал: " : "\nПоследний сигнал: ");
+            b.append(lf == 0 ? (uk ? "ще не було" : "ещё не было")
+                    : new java.text.SimpleDateFormat("d MMM, HH:mm:ss", new Locale(uk ? "uk" : "ru")).format(new java.util.Date(lf)));
+            if (!err.isEmpty()) b.append(uk ? "\nПомилка: " : "\nОшибка: ").append(err);
+            return b.toString();
+        }
+
+        @JavascriptInterface
+        public void openBattery() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                            Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception e2) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void listen(final String lang) {
             runOnUiThread(() -> {
                 try {
