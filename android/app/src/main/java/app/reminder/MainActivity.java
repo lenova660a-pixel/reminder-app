@@ -229,8 +229,8 @@ public class MainActivity extends Activity {
         final boolean uk = Locale.getDefault().getLanguage().equals("uk");
         new AlertDialog.Builder(this)
                 .setMessage(uk
-                        ? "Щоб нагадування показувалося на заблокованому екрані, дозволь «Повноекранні сповіщення» для Напоминалка."
-                        : "Чтобы напоминание показывалось на заблокированном экране, разреши «Полноэкранные уведомления» для Напоминалки.")
+                        ? "Щоб нагадування показувалося на заблокованому екрані, дозволь «Повноекранні сповіщення» для My Buddy."
+                        : "Чтобы напоминание показывалось на заблокированном экране, разреши «Полноэкранные уведомления» для My Buddy.")
                 .setPositiveButton(uk ? "Відкрити налаштування" : "Открыть настройки", (dlg, w) -> {
                     try {
                         startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
