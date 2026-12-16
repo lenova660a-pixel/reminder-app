@@ -14,12 +14,17 @@ import java.util.List;
 
 public class AlarmReceiver extends BroadcastReceiver {
     static final String DONE = "app.reminder.DONE";
+    static final String SNOOZE = "app.reminder.SNOOZE";
 
     @Override
     public void onReceive(Context c, Intent i) {
-        if (i != null && DONE.equals(i.getAction())) {
+        if (i != null && (DONE.equals(i.getAction()) || SNOOZE.equals(i.getAction()))) {
             List<JSONObject> d = Store.due(c);
-            if (!d.isEmpty()) Store.markDone(c, d.get(0).optString("id"));
+            if (!d.isEmpty()) {
+                if (DONE.equals(i.getAction())) Store.markDone(c, d.get(0).optString("id"));
+                else Store.snooze(c, d.get(0).optString("id"), i.getIntExtra("m", 5));
+            }
+            Scheduler.reschedule(c);
             if (Store.due(c).isEmpty()) {
                 c.stopService(new Intent(c, AlarmService.class));
                 ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(1002);
