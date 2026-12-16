@@ -75,6 +75,8 @@ summary{cursor:pointer;color:var(--sub);font-size:15px;font-weight:600;padding:8
 .hr{display:flex;align-items:center;gap:10px}
 .lg{height:40px;min-width:48px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
 .x.ok{background:var(--acc);color:var(--onacc)}
+.sn{display:flex;gap:6px;margin-top:8px}
+.snb{height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -95,8 +97,8 @@ var LANG='ru';
 try{LANG=localStorage.getItem('lang')}catch(e){}
 if(LANG!=='uk'&&LANG!=='ru')LANG=((navigator.language||'').toLowerCase().indexOf('uk')===0)?'uk':'ru';
 var I={
-ru:{title:'Напоминалка',ph:'Завтра в 9 позвонить маме',gearA:'Звук напоминания',micA:'Продиктовать напоминание',addA:'Добавить',closeA:'Закрыть',delA:'Удалить',shTitle:'Звук',sndDef:'Стандартный сигнал',own:'Свой файл: ',noName:'без названия',pick:'Выбрать файл',reset:'Сбросить',done:'Выполнено: ',okBtn:'Выполнил',kick:'Напоминание',note:'Напоминание',empty:'Нажми на микрофон',askDel:'Удалить?',late:'Просрочено: ',alarmTitle:'⏰ Пора!',say:'Скажи, о чём напомнить.',noParse:'Не понял, когда. Пример: «через 5 минут позвонить маме».',set:'Поставлено на ',noSR:'Этот браузер не умеет диктовку. Нужен Chrome.',fileMic:'Из файла диктовка не работает. Нужна https-ссылка.',noMic:'Нет доступа к микрофону.',noSpeech:'Не слышно. Ещё раз?',srFail:'Диктовка не сработала: ',listen:'Слушаю…',noAudio:'Звук не поддерживается в этом браузере.',unread:'Файл не читается. Нужен mp3, m4a или wav.',notSaved:'Звук выбран, но не сохранился.',picked:'Звук выбран',alreadyDef:'Уже стоит стандартный сигнал.',defBack:'Стандартный сигнал'},
-uk:{title:'Нагадувалка',ph:'Завтра о 9 зателефонувати мамі',gearA:'Звук нагадування',micA:'Продиктувати нагадування',addA:'Додати',closeA:'Закрити',delA:'Видалити',shTitle:'Звук',sndDef:'Стандартний сигнал',own:'Власний файл: ',noName:'без назви',pick:'Обрати файл',reset:'Скинути',done:'Виконано: ',okBtn:'Виконано',kick:'Нагадування',note:'Нагадування',empty:'Натисни на мікрофон',askDel:'Видалити?',late:'Прострочено: ',alarmTitle:'⏰ Час!',say:'Скажи, про що нагадати.',noParse:'Не зрозумів, коли. Приклад: «через 5 хвилин зателефонувати мамі».',set:'Заплановано на ',noSR:'Цей браузер не вміє диктувати. Потрібен Chrome.',fileMic:'З файлу диктування не працює. Потрібне https-посилання.',noMic:'Немає доступу до мікрофона.',noSpeech:'Не чути. Ще раз?',srFail:'Диктування не спрацювало: ',listen:'Слухаю…',noAudio:'Звук не підтримується в цьому браузері.',unread:'Файл не читається. Потрібен mp3, m4a або wav.',notSaved:'Звук обрано, але не збережено.',picked:'Звук обрано',alreadyDef:'Вже стоїть стандартний сигнал.',defBack:'Стандартний сигнал'}};
+ru:{title:'Напоминалка',ph:'Завтра в 9 позвонить маме',gearA:'Звук напоминания',micA:'Продиктовать напоминание',addA:'Добавить',closeA:'Закрыть',delA:'Удалить',shTitle:'Звук',sndDef:'Стандартный сигнал',own:'Свой файл: ',noName:'без названия',pick:'Выбрать файл',reset:'Сбросить',done:'Выполнено: ',okBtn:'Выполнил',min:'мин',kick:'Напоминание',note:'Напоминание',empty:'Нажми на микрофон',askDel:'Удалить?',late:'Просрочено: ',alarmTitle:'⏰ Пора!',say:'Скажи, о чём напомнить.',noParse:'Не понял, когда. Пример: «через 5 минут позвонить маме».',set:'Поставлено на ',noSR:'Этот браузер не умеет диктовку. Нужен Chrome.',fileMic:'Из файла диктовка не работает. Нужна https-ссылка.',noMic:'Нет доступа к микрофону.',noSpeech:'Не слышно. Ещё раз?',srFail:'Диктовка не сработала: ',listen:'Слушаю…',noAudio:'Звук не поддерживается в этом браузере.',unread:'Файл не читается. Нужен mp3, m4a или wav.',notSaved:'Звук выбран, но не сохранился.',picked:'Звук выбран',alreadyDef:'Уже стоит стандартный сигнал.',defBack:'Стандартный сигнал'},
+uk:{title:'Нагадувалка',ph:'Завтра о 9 зателефонувати мамі',gearA:'Звук нагадування',micA:'Продиктувати нагадування',addA:'Додати',closeA:'Закрити',delA:'Видалити',shTitle:'Звук',sndDef:'Стандартний сигнал',own:'Власний файл: ',noName:'без назви',pick:'Обрати файл',reset:'Скинути',done:'Виконано: ',okBtn:'Виконано',min:'хв',kick:'Нагадування',note:'Нагадування',empty:'Натисни на мікрофон',askDel:'Видалити?',late:'Прострочено: ',alarmTitle:'⏰ Час!',say:'Скажи, про що нагадати.',noParse:'Не зрозумів, коли. Приклад: «через 5 хвилин зателефонувати мамі».',set:'Заплановано на ',noSR:'Цей браузер не вміє диктувати. Потрібен Chrome.',fileMic:'З файлу диктування не працює. Потрібне https-посилання.',noMic:'Немає доступу до мікрофона.',noSpeech:'Не чути. Ще раз?',srFail:'Диктування не спрацювало: ',listen:'Слухаю…',noAudio:'Звук не підтримується в цьому браузері.',unread:'Файл не читається. Потрібен mp3, m4a або wav.',notSaved:'Звук обрано, але не збережено.',picked:'Звук обрано',alreadyDef:'Вже стоїть стандартний сигнал.',defBack:'Стандартний сигнал'}};
 function tr(k){return I[LANG][k]}
 function LOC(){return LANG==='uk'?'uk-UA':'ru-RU'}
 var NUM={один:1,одну:1,одна:1,два:2,две:2,дві:2,три:3,четыре:4,чотири:4,пять:5,"п'ять":5,шесть:6,шість:6,семь:7,сім:7,восемь:8,вісім:8,девять:9,"дев'ять":9,десять:10,пятнадцать:15,"п'ятнадцять":15,двадцать:20,двадцять:20,тридцать:30,тридцять:30,сорок:40,пятьдесят:50,"п'ятдесят":50,шестьдесят:60,шістдесят:60,несколько:3,кілька:3,декілька:3,пару:2};
@@ -106,28 +108,35 @@ var DPART={утром:[9,0],днем:[14,0],днём:[14,0],вечером:[19,0
 var LT='а-яёіїєґ';
 function re(src){return new RegExp(src.split('{L}').join(LT),'i')}
 function unitKind(u){u=u.toLowerCase();if(/^сек/.test(u))return'sec';if(/^(хвил|мин)/.test(u))return'min';if(/^(час|годин)/.test(u))return'hour';if(/^(ден|дн)/.test(u))return'day';if(/^(недел|тижд|тижн)/.test(u))return'week';if(/^(месяц|місяц)/.test(u))return'month';return'year'}
+function addU(d,u,n){
+  if(u==='sec')d.setSeconds(d.getSeconds()+n);
+  else if(u==='min')d.setMinutes(d.getMinutes()+n);
+  else if(u==='hour')d.setHours(d.getHours()+n);
+  else if(u==='day')d.setDate(d.getDate()+n);
+  else if(u==='week')d.setDate(d.getDate()+7*n);
+  else if(u==='month')d.setMonth(d.getMonth()+n);
+  else d.setFullYear(d.getFullYear()+n)}
+function numOf(w){return /^\d+$/.test(w)?+w:(NUM[w.toLowerCase().replace(/[’ʼ`]/g,"'")]||1)}
 function parse(raw){
-  var s=' '+raw+' ',now=new Date(),d=null,rel=false,big=false,dayset=false,tm=null,part=null,m;
+  var s=' '+raw+' ',now=new Date(),d=null,rel=false,big=false,dayset=false,tm=null,part=null,m,rep=null,recWd=null;
   function cut(r){var x=s.match(r);if(x)s=s.replace(r,' ');return x}
   var B='(?<![{L}])',E='(?![{L}])';
+  if(m=cut(re(B+"(?:кажд(?:ый|ую|ое)\\s+|кожен\\s+|кожн(?:ого|у|е|ий)\\s+|по\\s+)(понедельник|понеділ|вторник|вівторк|сред|серед|четверг|четвер|пятниц|п['’ʼ]ятниц|суббот|субот|воскресень|неділ)[{L}]*"))){rep={u:'week',n:1};recWd=WDI[m[1].toLowerCase().replace(/[’ʼ`]/g,"'").slice(0,3)]}
+  else if(m=cut(re(B+"(?:кажд(?:ые|ый|ую|ое)|кожен|кожн(?:і|ий|у|е))\\s+(?:(\\d+|[{L}'’ʼ]+)\\s+)?(секунд|хвилин|минут|час|годин|ден|дн|недел|тижд|тижн|месяц|місяц|год(?!ин)|рік|рок|лет)[{L}]*"))){rep={u:unitKind(m[2]),n:m[1]?numOf(m[1]):1}}
+  else if(m=cut(re(B+"(ежедневно|щодня|еженедельно|щотижня|ежемесячно|щомісяця|ежегодно|щороку|ежечасно|щогодини)"+E))){var w2=m[1].toLowerCase();rep={u:/дневно|щодня/.test(w2)?'day':/недельно|щотижня/.test(w2)?'week':/месячно|щомісяця/.test(w2)?'month':/годно|щороку/.test(w2)?'year':'hour',n:1}}
   if(m=cut(re('через\\s+(?:пол\\s?часа|пів\\s?години)'))){d=new Date(+now+30*6e4);rel=true}
   else if(m=cut(re('через\\s+(?:полтора\\s+часа|півтори\\s+години)'))){d=new Date(+now+90*6e4);rel=true}
   else if(m=cut(re("через\\s+(?:(\\d+|[{L}'’ʼ]+)\\s+)?(секунд|хвилин|минут|час|годин|ден|дн|недел|тижд|тижн|месяц|місяц|год(?!ин)|рік|рок|лет)[{L}]*"))){
-    var n=1;if(m[1])n=/^\d+$/.test(m[1])?+m[1]:(NUM[m[1].toLowerCase().replace(/[’ʼ`]/g,"'")]||1);
-    var u=unitKind(m[2]);d=new Date(now);
-    if(u==='sec')d.setSeconds(d.getSeconds()+n);
-    else if(u==='min')d.setMinutes(d.getMinutes()+n);
-    else if(u==='hour')d.setHours(d.getHours()+n);
-    else if(u==='day'){d.setDate(d.getDate()+n);big=true}
-    else if(u==='week'){d.setDate(d.getDate()+7*n);big=true}
-    else if(u==='month'){d.setMonth(d.getMonth()+n);big=true}
-    else{d.setFullYear(d.getFullYear()+n);big=true}
+    var n=m[1]?numOf(m[1]):1;
+    var u=unitKind(m[2]);d=new Date(now);addU(d,u,n);big=(u==='day'||u==='week'||u==='month'||u==='year');
     rel=true}
   if(!rel){
     d=new Date(now);
-    if(m=cut(re(B+'(?:послезавтра|післязавтра)'+E))){d.setDate(d.getDate()+2);dayset=true}
+    if(recWd!==null){var df2=(recWd-now.getDay()+7)%7;d.setDate(d.getDate()+df2);dayset=true}
+    else if(m=cut(re(B+'(?:послезавтра|післязавтра)'+E))){d.setDate(d.getDate()+2);dayset=true}
     else if(m=cut(re(B+'завтра'+E))){d.setDate(d.getDate()+1);dayset=true}
     else if(m=cut(re(B+'(?:сегодня|сьогодні)'+E))){dayset=true}
+    else if(m=cut(re('(\\d{1,2})(?:-?го)?\\s+числ[{L}]*'))){d.setDate(+m[1]);if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setMonth(d.getMonth()+1);dayset=true}
     else if(m=cut(re('(\\d{1,2})\\s+(январ|січн|феврал|лют|март|берез|апрел|квіт|ма[яй]|трав|июн|черв|июл|лип|август|серп|сентябр|вересн|октябр|жовт|ноябр|листопад|декабр|груд)[{L}]*'))){
       var mi=MONRE.findIndex(function(x){return x.test(m[2])});
       d=new Date(now.getFullYear(),mi,+m[1]);if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setFullYear(d.getFullYear()+1);dayset=true}
@@ -143,10 +152,12 @@ function parse(raw){
   if(rel){due=d;if(tm)due.setHours(tm[0],tm[1],0,0);else if(part)due.setHours(part[0],part[1],0,0);else if(big)due.setHours(9,0,0,0)}
   else if(dayset){due=d;var t=tm||part||[9,0];due.setHours(t[0],t[1],0,0)}
   else if(tm||part){var t2=tm||part;due=new Date(now);due.setHours(t2[0],t2[1],0,0);if(due<=now)due.setDate(due.getDate()+1)}
+  if(recWd!==null&&due&&due<=now)due.setDate(due.getDate()+7);
+  if(rep&&!due){due=new Date(now);addU(due,rep.u,rep.n);if(rep.u==='day'||rep.u==='week'||rep.u==='month'||rep.u==='year')due.setHours(9,0,0,0)}
   s=s.replace(re(B+'(?:напомн|нагад)[{L}]*(\\s+(?:мне|мені))?'),' ').replace(re('^[\\s,.:;—-]*(что|чтобы|о\\s+том,?\\s+что|про|о|що|щоб)\\s+'),' ');
   s=s.replace(/\s+/g,' ').replace(/^[\s,.:;—-]+|[\s,.:;—-]+$/g,'');
   if(!s)s=tr('note');
-  return{due:due,note:s.charAt(0).toUpperCase()+s.slice(1)}
+  return{due:due,rep:rep,note:s.charAt(0).toUpperCase()+s.slice(1)}
 }
 
 var $=function(i){return document.getElementById(i)};
@@ -161,17 +172,30 @@ function addText(raw){
   raw=(raw||'').trim();if(!raw)return st(tr('say'),1);
   var r=parse(raw);
   if(!r.due)return st(tr('noParse'),1);
-  tasks.push({id:Date.now()+''+Math.floor(Math.random()*1000),text:r.note,due:+r.due,done:false});
-  save();$('in').value='';sync();st(tr('set')+fmt(+r.due));render();tick();
+  tasks.push({id:Date.now()+''+Math.floor(Math.random()*1000),text:r.note,due:+r.due,done:false,rep:r.rep||undefined});
+  save();$('in').value='';sync();st(tr('set')+fmt(+r.due)+(r.rep?', '+repLabel(r.rep):''));render();tick();
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
 }
+function repLabel(r){
+  var n=r.n||1,uk=LANG==='uk';
+  if(n===1){var m={min:['каждую минуту','щохвилини'],hour:['каждый час','щогодини'],day:['каждый день','щодня'],week:['каждую неделю','щотижня'],month:['каждый месяц','щомісяця'],year:['каждый год','щороку']};return (m[r.u]||['',''])[uk?1:0]}
+  var sh={min:['мин','хв'],hour:['ч','год'],day:['дн.','дн.'],week:['нед.','тижд.'],month:['мес.','міс.'],year:['г.','р.']};
+  return (uk?'кожні ':'каждые ')+n+' '+(sh[r.u]||['',''])[uk?1:0]}
+function nextDue(t){
+  var b=new Date(t.orig||t.due),r=t.rep,n=r.n||1,now=Date.now(),i=0;
+  do{addU(b,r.u,n);i++}while(+b<=now&&i<5000);
+  if(+b<=now){b=new Date(now);addU(b,r.u,n)}
+  return +b}
+function complete(t){if(t.rep){t.due=nextDue(t);delete t.orig;t.done=false}else t.done=true}
+function snooze(t,m){if(t.rep&&!t.orig)t.orig=t.due;t.due=Date.now()+m*60000;t.done=false}
 function row(t,late){
   var it=document.createElement('div');it.className='it'+(t.done?' done':'')+(late?' late':'');
   var tx=document.createElement('div');tx.className='tx';tx.textContent=t.text;
-  var tmm=document.createElement('span');tmm.className='tm';tmm.textContent=(late?tr('late'):'')+fmt(t.due);tx.appendChild(tmm);
+  var tmm=document.createElement('span');tmm.className='tm';tmm.textContent=(late?tr('late'):'')+fmt(t.due)+(t.rep?'  ↻ '+repLabel(t.rep):'');tx.appendChild(tmm);
+  if(late&&!t.done){var sn=document.createElement('div');sn.className='sn';[5,10,15].forEach(function(mm){var q=document.createElement('button');q.className='snb';q.textContent=mm+' '+tr('min');q.onclick=function(){snooze(t,mm);save();render()};sn.appendChild(q)});tx.appendChild(sn)}
   var x=document.createElement('button');x.className='x'+(askId===t.id?' ask':'');if(askId===t.id)x.textContent=tr('askDel');else x.innerHTML=TRASH;x.setAttribute('aria-label',tr('delA'));
   x.onclick=function(){if(askId===t.id){tasks=tasks.filter(function(q){return q.id!==t.id});askId=null;save()}else askId=t.id;render()};
-  it.appendChild(tx);if(late&&!t.done){var b=document.createElement('button');b.className='x ok';b.setAttribute('aria-label',tr('okBtn'));b.innerHTML=CHECK;b.onclick=function(){t.done=true;save();render()};it.appendChild(b)}it.appendChild(x);return it}
+  it.appendChild(tx);if(late&&!t.done){var b=document.createElement('button');b.className='x ok';b.setAttribute('aria-label',tr('okBtn'));b.innerHTML=CHECK;b.onclick=function(){complete(t);save();render()};it.appendChild(b)}it.appendChild(x);return it}
 function render(){
   var a=$('act'),d=$('dn');a.textContent='';d.textContent='';var now=Date.now();
   var act=tasks.filter(function(t){return!t.done}).sort(function(p,q){return p.due-q.due});
@@ -236,7 +260,7 @@ function tick(){
   var due=tasks.filter(function(t){return!t.done&&t.due<=now}).sort(function(p,q){return p.due-q.due});
   if(due.length)showAlarm(due[0])}
 $('ok').onclick=function(){
-  if(!cur)return;cur.done=true;save();stopAlarmSound();document.title=ttl;cur=null;$('al').hidden=true;render();tick()};
+  if(!cur)return;complete(cur);save();stopAlarmSound();document.title=ttl;cur=null;$('al').hidden=true;render();tick()};
 $('add').onclick=function(){unlock();addText($('in').value)};
 $('in').addEventListener('keydown',function(e){if(e.key==='Enter'){unlock();addText($('in').value)}});
 function sync(){$('pill').classList.toggle('has',!!$('in').value.trim())}
