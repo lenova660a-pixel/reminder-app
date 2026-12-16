@@ -63,6 +63,16 @@ public class AlarmService extends Service {
         Intent di = new Intent(this, AlarmReceiver.class).setAction(AlarmReceiver.DONE);
         PendingIntent dpi = PendingIntent.getBroadcast(this, 2, di,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        android.widget.RemoteViews big = new android.widget.RemoteViews(getPackageName(), R.layout.notif_snooze);
+        big.setTextViewText(R.id.n_text, text);
+        int[] sid = {R.id.n_s5, R.id.n_s10, R.id.n_s15};
+        int[] smin = {5, 10, 15};
+        for (int k = 0; k < 3; k++) {
+            big.setTextViewText(sid[k], smin[k] + (uk ? " хв" : " мин"));
+            Intent si = new Intent(this, AlarmReceiver.class).setAction(AlarmReceiver.SNOOZE).putExtra("m", smin[k]);
+            big.setOnClickPendingIntent(sid[k], PendingIntent.getBroadcast(this, 10 + k, si,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        }
         Notification nt = new Notification.Builder(this, "alarm")
                 .setSmallIcon(R.drawable.ic_notif)
                 .setContentTitle(title)
@@ -72,6 +82,8 @@ public class AlarmService extends Service {
                 .setOngoing(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .addAction(R.drawable.ic_notif, uk ? "Виконано" : "Выполнил", dpi)
+                .setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomBigContentView(big)
                 .build();
         startForeground(1001, nt, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         if (d.isEmpty()) {
